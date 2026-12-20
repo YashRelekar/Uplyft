@@ -1,245 +1,121 @@
-Project is licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+# Uplyft — Superpowered Reach for Spinal Muscular Atrophy
 
+Uplyft is a lightweight, wheelchair-mounted robotic arm extension that restores upper-limb independence for people living with Spinal Muscular Atrophy (SMA) Types 2–4. SMA weakens the shoulder and elbow while leaving cognition and fine finger control intact — so Uplyft does the lifting, and the user stays in command.
 
-Mechanical design is licensed under a:
-[Creative Commons Attribution 4.0 International License][cc-by].
-[![CC BY 4.0][cc-by-image]][cc-by]
-[![CC BY 4.0][cc-by-shield]][cc-by]
-
-[cc-by]: http://creativecommons.org/licenses/by/4.0/
-[cc-by-image]: https://licensebuttons.net/l/by/4.0/88x31.png
-[cc-by-shield]: https://img.shields.io/badge/License-CC%20BY-lightgrey.svg
-
-
-
-# Amazing Hand project
+This repository contains the **control software for Uplyft's end-effector**, the open-source [Pollen Robotics Amazing Hand](https://github.com/pollen-robotics/AmazingHand) — a low-cost (<200€), 3D-printable, 4-finger humanoid hand. This fork adds a complete assistive control layer on top of it: a one-click desktop control panel with a 16-gesture preset library, calibration tooling, safety stop, and simulation mode.
 
 ![Patterns](assets/Patterns_Overview.jpg)
 
-Robotic hands are often very expensive and not so expressive. More dexterous ones often need cables and deported actuators in the forearm, i.e.,
-
-The aim of this project is to be able to explore humanoid hand possibilities on a real robot (and Reachy2 is the perfect candidate for that !) with moderate cost.
-=> Wrist interface is designed for Reachy2's wrist (Orbita 3D), but it can be easily adapted to other robot's wrist...
-
-![Reachy](assets/Reachy.jpg)
-
-Amazing Hand is:
-- 8 dofs humanoid hand with 4 fingers
-- 2 phalanxes per finger articulated together
-- flexible shells almost everywhere
-- All actuators inside the hand, without any cables
-- 3D printable
-- 400g weight
-- low-cost (<200€)
-- open-source
-
-[AmazingHand_Overview](/docs/AmazingHand_Overview.pdf)
+## Why the Amazing Hand
 
 ![Hand Overview](assets/Hand_Overview.jpg)
-Each finger is driven by a parallel mechanism. 
-That means 2x small Feetech SCS0009 servos are used to move each finger in flexion/extension and abduction/adduction
+
+- 8 DOF humanoid hand with 4 fingers, all actuators inside the hand, no cables
+- ~400 g, low-cost (<200€), fully 3D-printable, open-source
+- Each finger is driven by a parallel mechanism: 2× Feetech SCS0009 servos handle flexion/extension **and** abduction/adduction (splay)
 
 ![Finger Overview](assets/Finger_Overview.jpg)
 
+That differential two-servo design is what makes expressive gestures possible: odd and even servo IDs mirror each other to curl a finger, and move synchronously to splay it — so the hand can pinch, point, grip a cup, and throw a peace sign from the same 8 actuators.
 
-Two control methods are available:
-- Use a serial bus driver (Waveshare i.e.) + Python script
-- Use an Arduino + Feetech TTL Linker
+## The Uplyft system context
 
-Detailed explanations are available for both ways, and basic demo software is also available.
-Up to you !
+The hand is System 3 of the Uplyft architecture — mounted on a wheelchair rig via a circular wrist collar, fed by a timing-belt shoulder/elbow transmission that anchors all weight into an aluminum frame rather than the user's body. Full details are in the technical report:
 
-##
-## UPDATE : Amazing Hand become **enhanced**, follow the branch "Amazing Hand Enhanced" : https://github.com/pollen-robotics/AmazingHand/tree/Amazing-Hand-Enhanced/AmazingHand_Enhanced
+- **System 1 — Shoulder actuator & structural frame** (T-slot aluminum rig)
+- **System 2 — Elbow & forearm timing-belt transmission** (proximal motors, lightweight forearm)
+- **System 3 — Amazing Hand end-effector** ← *this repository's control software*
 
-## Table of contents
+| Subsystem | Specification |
+|---|---|
+| End-effector | Amazing Hand: 4 fingers, 8 DOF, ~400 g, 3D-printed skeleton + TPU shells |
+| Actuators | 8× Feetech SCS0009 serial-bus servos (IDs 1–8) |
+| Bus adapter | Waveshare Bus Servo Adapter, USB, 1,000,000 baud |
+| Control host | Windows PC or Raspberry Pi (`/dev/ttyACM0`), driven via `rustypot` |
+| Servo mapping | Index (1, 2) · Middle (3, 4) · Ring (5, 6) · Thumb (7, 8) |
 
-- [Build Resources](#build-resources)
-    - [BOM (Bill Of Materials)](#bom-bill-of-materials)
-    - [CAD Files and Onshape document](#cad-files-and-onshape-document)
-    - [Assembly Guide](#assembly-guide)
-    - [Run_basic_Demo](#run-basic-demo)    
-- [Disclaimer](#disclaimer)
-- [AmazingHand advanced Demo](#amazinghand-advanced-demo)   
-- [Don't want to build it by yourself? Kits are available!](#don't-want-to-build-it-by-yourself-?)    
-- [Project Updates & Community](#project-updates-&-community)
-    - [To Do List](#to-do-list)
-    - [FAQ](#faq)
-    - [Contact](#contact)
-    - [Thank you](#thank-you)
+## The control panel (`control_ui/`)
 
+A desktop GUI built for accessibility: every gesture is one large click, the active gesture is highlighted, and safety controls are always visible.
 
-# Build Resources
-## BOM (Bill Of Materials)
-List of all needed components is available here:  
-[AmazingHand BOM](https://docs.google.com/spreadsheets/d/1QH2ePseqXjAhkWdS9oBYAcHPrxaxkSRCgM_kOK0m52E/edit?gid=1269903342#gid=1269903342)  
-![BOM](assets/BOM.jpg)
+![Control panel](control_ui/ui_gestures.png)
 
-And remember to add control choice cost (2 options detailed previously)
+- **16 preset gestures** grouped into Base States, Functional Grips (ADL), and Expressive Gestures & Animations:
 
+| Group | Gestures |
+|---|---|
+| Base States | Relaxed Hand · Gripped Hand (Fist) |
+| Functional (ADL) | Tip Pinch · Lateral/Key Pinch · Tripod Grip · Power/Cylindrical Wrap · Index Point · Open Palm/Scoop |
+| Expressive & Animations | Peace Sign · Thumbs Up · OK Sign · Shaka · Wave (3 cycles) · Beckon (3 cycles) · Finger Gun (double tap) · Finger Drum (loop) |
 
-Details for custom 3D printed parts are here: 
-[3Dprinted parts](https://docs.google.com/spreadsheets/d/1QH2ePseqXjAhkWdS9oBYAcHPrxaxkSRCgM_kOK0m52E/edit?gid=2050623549#gid=2050623549)
+- **Safety first:** a prominent **RELAX (Torque Off)** button disables all servos instantly, **Stop Animation** cancels any running motion in ≤50 ms, and every servo target is clamped to ±95° of its calibrated middle position.
+- **Non-blocking animations:** multi-step animations run on a background thread; clicking any gesture interrupts the current one immediately.
+- **Calibration tab:** per-servo middle-position sliders (±45°) with live single-finger tests and one-click save to `presets.json` — tune the physical hand without touching code.
+- **Simulation mode:** run the whole UI with no hardware attached, for demos, training, and testing.
+- **All gestures are data:** every pose and animation keyframe lives in editable `presets.json` (per-servo deltas + timings), not in code.
 
-![3Dparts](assets/3Dparts.jpg)
+## Setup
 
-Here is a guide explaining how to print all the needed custom parts:
-[=> 3D Printing Guide](/docs/AmazingHand_3DprintingTips.pdf)
-![3DPrint_example](/assets/3DPrint.jpg) 
+### Windows
 
+```bat
+cd control_ui
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
 
+### Raspberry Pi (on-chair deployment)
 
-## CAD Files and Onshape document
-STL and Steps files can be found [here](https://github.com/pollen-robotics/AmazingHand/tree/main/cad) 
+```bash
+sudo apt update && sudo apt install -y python3-venv
+cd control_ui
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+sudo usermod -aG dialout $USER   # serial port access, then log out/in
+python app.py
+```
 
-Note that fingers are the same if you want to build a left hand, but some parts are symmetrical. Specific right hand parts are preceded by an "R", and other left hand parts by an "L".
+The serial port dropdown auto-detects the Waveshare adapter (`COMx` on Windows, `/dev/ttyACM0` on Linux). The UI works fine over Raspberry Pi Connect remote desktop, letting the Pi handle the serial bus directly on the chair.
 
-![Heart](/assets/Heart.jpg)
+## Repository layout
 
-Everyone can access the Onshape document too:   
-[Link Onshape](https://cad.onshape.com/documents/430ff184cf3dd9557aaff2be/w/e3658b7152c139971d22c688/e/bd399bf1860732c6c6a2ee45?renderMode=0&uiState=6867fd3ef773466d059edf0c)  
+```text
+control_ui/        Assistive control panel (this project's contribution)
+PythonExample/     Upstream Python demos & calibration scripts
+ArduinoExample/    Upstream Arduino demos (TTL interface)
+cad/               STL/STEP files for the hand
+docs/              Assembly guide, 3D printing tips, hand overview (PDFs)
+assets/            Images used in this README
+```
 
-Note that predefined positions are available in the "named position" tooling, with corresponding servo angles
+## Build resources (upstream)
 
-![Onshape&Named_Pos](/assets/Named_Pos.jpg)  
+The hand itself is documented in detail upstream. Build guides, BOM, and CAD are included in this fork:
 
-## Assembly Guide
+- [BOM (Bill of Materials)](https://docs.google.com/spreadsheets/d/1QH2ePseqXjAhkWdS9oBYAcHPrxaxkSRCgM_kOK0m52E/edit?gid=1269903342#gid=1269903342)
+- [3D Printing Guide](docs/AmazingHand_3DprintingTips.pdf) — ![3DPrint](assets/3DPrint.jpg)
+- [Assembly Guide](docs/AmazingHand_Assembly.pdf) — ![Assembly](assets/Assembly.jpg)
+- [Hand Overview](docs/AmazingHand_Overview.pdf)
+- Onshape document (with named positions and servo angles): [Link](https://cad.onshape.com/documents/430ff184cf3dd9557aaff2be/w/e3658b7152c139971d22c688/e/bd399bf1860732c6c6a2ee45?renderMode=0&uiState=6867fd3ef773466d059edf0c)
+- Ready-made kits: [Seeed Studio](https://www.seeedstudio.com/Amazing-Hand-Right-Hand-The-Open-Source-Robotic-Hand-Developer-Kit.html) · [WowRobo](https://shop.wowrobo.com/products/amazing-hand-the-open-source-robotic-hand-kit)
 
-Assembly guide for the Amazing Hand in combination with standard components in the BOM is here:  
-[=> Assembly Guide](/docs/AmazingHand_Assembly.pdf)  
-![Assembly_example](/assets/Assembly.jpg)  
+## Roadmap
 
-You will need a simple program / script to calibrate each finger, available here:
-- With Python & Waveshare serial bus driver: [here](https://github.com/pollen-robotics/AmazingHand/tree/main/PythonExample)
-- With Arduino & TTLinker: [here](https://github.com/pollen-robotics/AmazingHand/tree/main/ArduinoExample)
+- Migrate the control panel to the chair-mounted Raspberry Pi as a headless service behind the Uplyft companion app
+- Per-preset speed/dwell tuning in the calibration drawer
+- Ultra-low-force fingertip input triggers + computer-vision grasp planning
+- Clinical user testing with SMA participants
 
+## License & attribution
 
-Note that this assembly guide is for a standalone right hand.
+Uplyft is a student capstone project (HKUST ISDN 3001) built on the open-source Amazing Hand by Pollen Robotics.
 
-If you need to build a standalone left hand, you can keep the same IDs for servo locations, and select if it's a right or left hand in the software.
+- Software (this fork's `control_ui/`) is licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+- Mechanical design of the Amazing Hand is licensed under a [Creative Commons Attribution 4.0 International License][cc-by] — [![CC BY 4.0][cc-by-shield]][cc-by]
 
+Huge thanks to the upstream authors and contributors — see the [upstream repository](https://github.com/pollen-robotics/AmazingHand) for the full credits, the community ecosystem, and the "Amazing Hand Enhanced" branch.
 
-## Run basic Demo
-
-A basic demo is available with both Python & Arduino.
-
-You will need an external power supply to be able to power the 8 actuators inside the hand.
-
-If you don't have one already, a simple external power supply could be a DC/DC 220V -> 5V / 2A adapter with jack connector.
-Check on the BOM list:
-[AmazingHand BOM](https://docs.google.com/spreadsheets/d/1QH2ePseqXjAhkWdS9oBYAcHPrxaxkSRCgM_kOK0m52E/edit?gid=1269903342#gid=1269903342) 
-
-- Python script: "AmazingHand_Demo.py" [here](https://github.com/pollen-robotics/AmazingHand/tree/main/ArduinoExample)
-  
-- Arduino program: "AmazingHand_Demo.ino" [here](https://github.com/pollen-robotics/AmazingHand/tree/main/PythonExample)
-
-
-https://github.com/user-attachments/assets/485fc1f4-cc57-4e59-90b5-e84518b9fed0
-
-## You need both right & left hands on the same bus ?
-
-If you need to build both right and left hands to plug them on a robot, you will have to attribute different IDs for right and left hands. You can't have same ID for different servos on the same serial bus...
-Very important thing is to keep same assembly order for servos, but set them different IDs than for the right hand, as follows:
-![IDs](assets/Both_Hands-IDs.jpg)
-
-Specific software is also needed, in order to drive each hand independently.
-This simple demo runs the same hand patterns on both hands simultaneously, but it's only available in Python:
-"AmazingHand_Demo_Both" [here](https://github.com/pollen-robotics/AmazingHand/tree/main/PythonExample)
-
-# Disclaimer
-
-I noticed some variations between theoretical angles for Flexion / Extension, Abduction / Adduction and angles in real life prototypes. This is probably due to several sources of variation (3D printed parts are not perfect, balljoint rods are manually adjusted one by one, servo horn rework, flexibility of plastic parts...).
-
-This design has not yet been tested for long and complex prehensile tasks. Before being able to grasp objects safely (that means without damaging servos or mechanical parts), a kind of smart software needs to be built.
-SCS0009 servos have smart capabilities as:
-- Torque enable / disable
-- Torque feedback
-- Current position sensor
-- Heat temperature feedback
-- ...
-
-
-# AmazingHand advanced Demo
-[![Tracking demo](https://img.youtube.com/vi/U0TfeG3ZUto/maxresdefault.jpg)](https://www.youtube.com/watch?v=U0TfeG3ZUto)
-
-For more advanced usage using inverse/forward kinematics there are several examples in the [Demo](Demo) directory along with some useful tools to test/configure the motors.
-
-
-
-# Don't want to build it by yourself?
-=> Kits are available here :
-
-Seeed Studio :
-https://www.seeedstudio.com/Amazing-Hand-Right-Hand-The-Open-Source-Robotic-Hand-Developer-Kit.html
-
-WowRobo :
-https://shop.wowrobo.com/products/amazing-hand-the-open-source-robotic-hand-kit
-
-
-
-# Project Updates & Community
-## Updates from community
-
-- ### Amazing Base for the amazing hand : 
-![Base](assets/Base.jpg)
-STL or Step file can be found [here](https://github.com/pollen-robotics/AmazingHand/tree/main/cad) 
-
-- ### Specific Chinese BOM available here :
-[Chinese BOM](https://docs.google.com/spreadsheets/d/1fHZiTky79vyZwICj5UGP2c_RiuLLm89K8HrB3vpb2h4/edit?gid=837395814#gid=837395814)
-
-Thanks to Jianliang Shen !
-
-- ### Amazing Hand Control : Python GUI and CLI tools for controlling the AmazingHand
-Key features :
-- Control the fingers independently
-- Real time monitoring of servo feedbacks
-- Create custom animations by saving positions and replaying them sequentially
-  
-![AmazingHandControl](assets/AmazingHandControl.jpg)
-
-Link to repository : [Link](https://github.com/Betatester777/AmazingHandControl)
-
-Thanks to Betatester777 !
-
-- ### Amazing hand with SG90 servos + force control setup 🔥
-
-![Force_control](/assets/Force_control.jpg)
-![Force_control_setup](/assets/Force_control_setup.jpg)
-
-GitHub with code: (https://github.com/joanbox24/AmazingHand-with-sg90-servo-force-control)
-
-- ### Amazing hand interface for SO-Arm 🔥
-
-![SoHand](/assets/SoHand.jpg)
-
-STL or Step file can be found [here](https://github.com/pollen-robotics/AmazingHand/tree/main/cad)
-Or directly on onshape workspace, folder "community update"
-
-
-## To Do List
-- Design small custom pcb with serial hub and power supply functions, to fit everything in the hand
-- Test with prehensile tasks 
-      => Add smarter behaviour for closing hand, based on available motors feedbacks
-- Study possibility to have 4 different fingers length, or add a 5th finger
-- Study possibility to use STS3032 Feetech motors instead of SCS0009
-      => Stronger for quite the same volume, but servo horn is different
-- Study possibility to add compliancy by replacing rigid links to springs
-- Add fingertip sensor to push one step higher smart control
-
-
-## FAQ
-WIP
-
-## Contact
-
-You can reach public discord channel here : 
-[Discord AmazingHand](https://discord.com/channels/519098054377340948/1395021147346698300)
-
-Or 
-[Contact me or Pollen Robotics](/docs/contact.md)
-
-## Thank you
-Huge thanks to those who have contributed to this project so far:
-- [Steve N'Guyen](https://github.com/SteveNguyen) for beta testing, Feetech motors integration in Rustypot, Mujoco/Mink and hand tracking demo
-- [Pierre Rouanet](https://github.com/pierre-rouanet) for Feetech motors integration in pypot  
-- [Augustin Crampette](https://fr.linkedin.com/in/augustin-crampette) & [Matthieu Lapeyre](https://www.linkedin.com/in/matthieulapeyre/) for open discussions and mechanical advices
+[cc-by]: http://creativecommons.org/licenses/by/4.0/
+[cc-by-shield]: https://img.shields.io/badge/License-CC%20BY-lightgrey.svg
