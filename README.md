@@ -6,12 +6,11 @@ This repository contains the **control software for Uplyft's end-effector**. Thi
 
 ![Patterns](assets/Patterns_Overview.jpg)
 
-## Why the Amazing Hand
+## Uplyft end-effector
 
 ![Hand Overview](assets/Hand_Overview.jpg)
 
 - 8 DOF humanoid hand with 4 fingers, all actuators inside the hand, no cables
-- ~400 g, low-cost (<200€), fully 3D-printable, open-source
 - Each finger is driven by a parallel mechanism: 2× Feetech SCS0009 servos handle flexion/extension **and** abduction/adduction (splay)
 
 ![Finger Overview](assets/Finger_Overview.jpg)
