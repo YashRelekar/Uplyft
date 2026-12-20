@@ -2,7 +2,7 @@
 
 Uplyft is a lightweight, wheelchair-mounted robotic arm extension that restores upper-limb independence for people living with Spinal Muscular Atrophy (SMA) Types 2–4. SMA weakens the shoulder and elbow while leaving cognition and fine finger control intact — so Uplyft does the lifting, and the user stays in command.
 
-This repository contains the **control software for Uplyft's end-effector**, the open-source [Pollen Robotics Amazing Hand](https://github.com/pollen-robotics/AmazingHand) — a low-cost (<200€), 3D-printable, 4-finger humanoid hand. This fork adds a complete assistive control layer on top of it: a one-click desktop control panel with a 16-gesture preset library, calibration tooling, safety stop, and simulation mode.
+This repository contains the **control software for Uplyft's end-effector**. This adds a complete assistive control layer on top of it: a one-click desktop control panel with a 16-gesture preset library, calibration tooling, safety stop, and simulation mode.
 
 ![Patterns](assets/Patterns_Overview.jpg)
 
